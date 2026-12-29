@@ -1,0 +1,43 @@
+* { box-sizing: border-box; }
+body { margin: 0; overflow: hidden; background: #1b2430; color: #f2ede4;
+       font-family: ui-monospace, Menlo, monospace; font-size: 13px; line-height: 1.6; }
+.box { position: fixed; z-index: 10; padding: 10px 14px; border-radius: 10px;
+       background: rgba(20, 24, 20, 0.88); }
+#top { top: 12px; left: 12px; }
+#legend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 6px 0 0; padding: 0; list-style: none; }
+#legend li { display: flex; align-items: center; gap: 6px; }
+#legend .none { opacity: 0.45; }
+#legend .icon { width: 20px; height: 20px; }
+#info { bottom: 12px; left: 12px; max-width: min(480px, calc(100vw - 24px));
+        display: none; overflow-wrap: anywhere; }
+#err { top: 72px; left: 50%; transform: translateX(-50%); display: none;
+       background: rgba(140, 30, 30, 0.95); }
+#loading { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center;
+           background: #1b2430; font-size: 15px; }
+#controls { position: fixed; z-index: 10; top: 12px; right: 12px; display: flex; gap: 6px; }
+#controls button, #open-session { padding: 8px 12px; border: 0; border-radius: 10px; cursor: pointer;
+                   background: rgba(20, 24, 20, 0.88); color: inherit; font: inherit; }
+#open-session { margin-top: 8px; background: #2471a3; }
+#controls button:hover { background: rgba(40, 48, 40, 0.95); }
+#controls button:disabled, #open-session:disabled { opacity: 0.5; cursor: default; }
+#tip { z-index: 11; display: none; pointer-events: none; padding: 6px 10px; max-width: 320px; }
+#panel { z-index: 12; top: 58px; right: 12px; display: none; min-width: 260px; }
+#panel.open { display: block; }
+#panel label { display: flex; align-items: center; justify-content: space-between;
+               gap: 10px; margin: 8px 0; }
+#panel input[type="range"] { flex: 1; min-width: 90px; }
+#panel input[type="number"], #panel select { flex: 1; min-width: 0; font: inherit; }
+#panel button { padding: 4px 10px; border: 0; border-radius: 8px; cursor: pointer;
+                background: #2471a3; color: inherit; font: inherit; }
+#panel .value { min-width: 44px; text-align: right; opacity: 0.75; }
+.label { position: fixed; z-index: 7; pointer-events: none; white-space: nowrap;
+         transform: translate(-50%, 0); padding: 1px 8px; border-radius: 8px;
+         background: rgba(25, 32, 25, 0.78); }
+/* Its own stacking context, so the markers' z-index only orders them. */
+#markers { position: fixed; z-index: 8; top: 0; left: 0; pointer-events: none; }
+/* The bottom center of the icon stands on the point main.mjs translates it to. */
+#markers .icon { position: absolute; transform: translate(-50%, -100%); transform-origin: 0 0;
+                 filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.6)); }
+#markers .blocked { animation: call 1.1s ease-in-out infinite alternate; }
+@keyframes call { to { transform: scale(1.22) translate(-50%, -100%); } }
+@media (prefers-reduced-motion: reduce) { #markers .blocked { animation: none; } }

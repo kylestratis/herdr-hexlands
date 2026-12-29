@@ -1,0 +1,18 @@
+id = "kylestratis.herdr-hexlands"
+name = "Herdr Hexlands"
+version = "0.1.0"
+# From 0.9.1 on, `agent focus` moves the attached client.
+min_herdr_version = "0.9.1"
+description = "Your agents as villagers on a generated 3D map: see who is blocked, and jump to them"
+platforms = ["linux", "macos", "windows"]
+
+[[panes]]
+id = "map"
+title = "Hexlands"
+placement = "tab"
+command = ["node", "server.mjs"]
+
+[[actions]]
+id = "open"
+title = "Open the map of your agents"
+command = ["herdr", "plugin", "pane", "open", "--plugin", "kylestratis.herdr-hexlands", "--entrypoint", "map"]
