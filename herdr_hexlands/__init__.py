@@ -1,30 +1,34 @@
-"""Serves the map from inside a Python web app, in that app's own process.
+"""The map as part of a Python web app, in that app's own process.
 
-``server.mjs`` does the same as a program of its own, for the herdr plugin.
+``index.mjs`` is the same for Node.js.
 """
 
+import asyncio
 import base64
 import hashlib
 import html
+import logging
 import re
-from collections.abc import Awaitable, Callable, Iterable
+import sys
+from collections.abc import Iterable
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
 
 from starlette.applications import Starlette
+from starlette.middleware import Middleware
+from starlette.middleware.trustedhost import TrustedHostMiddleware
 from starlette.requests import Request
 from starlette.responses import HTMLResponse, JSONResponse, Response
 from starlette.routing import Mount, Route
 from starlette.staticfiles import StaticFiles
 
-__all__ = ["FocusError", "create_app"]
+from herdr_hexlands._herdr import Herdr, HerdrError
+
+__all__ = ["create_app"]
 
 _PUBLIC = Path(__file__).parent / "public"
-
-
-class FocusError(Exception):
-    """herdr could not switch to a session."""
+_logger = logging.getLogger(__name__)
 
 
 class _Files(StaticFiles):
@@ -37,33 +41,45 @@ class _Files(StaticFiles):
 
 
 def _policy(page: str) -> str:
-    """Nothing from other servers, and no inline script but the import map."""
+    """Nothing from other servers, no inline script but the import map, and only
+    pages on this computer may put the map in a frame."""
     import_map = re.search(r'<script type="importmap">(.*?)</script>', page, re.DOTALL)[1]
     digest = base64.b64encode(hashlib.sha256(import_map.encode()).digest()).decode()
     return (
         f"default-src 'none'; script-src 'self' 'sha256-{digest}'; style-src 'self'; "
         "img-src 'self' blob: data:; connect-src 'self' blob: data:; "
-        "base-uri 'none'; form-action 'none'; frame-ancestors 'self'"
+        "base-uri 'none'; form-action 'none'; "
+        "frame-ancestors http://localhost:* http://127.0.0.1:*"
     )
 
 
-def create_app(
-    state: Callable[[], dict[str, Any]],
-    focus: Callable[[str], Awaitable[None]],
-    links: Iterable[tuple[str, str]] = (),
-) -> Starlette:
-    """Return an ASGI app to mount under any path.
+async def _raise_app(name: str) -> None:
+    """Bring an app to the front (macOS)."""
+    process = await asyncio.create_subprocess_exec(
+        "/usr/bin/open", "-a", name, stderr=asyncio.subprocess.DEVNULL
+    )
+    if await process.wait() != 0:
+        _logger.warning("Could not bring %r to the front", name)
 
-    The app that mounts it decides who may see the map, and must refuse requests
-    whose Host is not its own.
+
+def create_app(
+    *,
+    links: Iterable[tuple[str, str]] = (),
+    terminal_app: str = "",
+    socket_path: str | Path | None = None,
+) -> Starlette:
+    """Return the map as an ASGI app, to mount under any path.
+
+    It reads herdr only while a map is open, and answers only this computer.
 
     Args:
-        state: Returns what the map shows, in the form described in the README.
-            Called every two seconds for each open map, so it must not block.
-        focus: Switches herdr to the session with this ``terminal_id``. Raises
-            ``LookupError`` if the session is gone and ``FocusError`` if herdr refuses.
-        links: Label and address of pages to link to from the map.
+        links: Label and address of pages of your app to link to from the map.
+        terminal_app: The app to bring to the front when a session is opened, for
+            example ``"Ghostty"`` (macOS only).
+        socket_path: herdr's socket, if it is neither in ``HERDR_SOCKET_PATH`` nor
+            in the default place.
     """
+    herdr = Herdr(socket_path)
     page = (_PUBLIC / "index.html").read_text(encoding="utf-8")
     headers = {"Content-Security-Policy": _policy(page), "Cache-Control": "no-cache"}
     anchors = " · ".join(
@@ -76,19 +92,24 @@ def create_app(
         return HTMLResponse(page, headers=headers)
 
     async def get_state(request: Request) -> Response:
-        return JSONResponse(state(), headers={"Cache-Control": "no-store"})
+        try:
+            state = await herdr.state()
+        except HerdrError as error:
+            state = {"ok": False, "error": str(error), "workspaces": []}
+        return JSONResponse(state, headers={"Cache-Control": "no-store"})
 
     async def post_focus(request: Request) -> Response:
         # Browsers name the page that sends a POST: only this site may switch herdr.
-        host = request.headers.get("host")
-        if not host or urlsplit(request.headers.get("origin", "")).netloc != host:
+        if urlsplit(request.headers.get("origin", "")).netloc != request.headers["host"]:
             return Response(status_code=403)
         try:
-            await focus(request.path_params["terminal_id"])
-        except LookupError:
-            return Response(status_code=404)
-        except FocusError:
+            if not await herdr.focus(request.path_params["terminal_id"]):
+                return Response(status_code=404)
+        except HerdrError as error:
+            _logger.warning("Could not switch: %s", error)
             return Response(status_code=502)
+        if terminal_app and sys.platform == "darwin":
+            await _raise_app(terminal_app)
         return Response(status_code=204)
 
     return Starlette(
@@ -97,5 +118,7 @@ def create_app(
             Route("/api/state", get_state),
             Route("/api/focus/{terminal_id}", post_focus, methods=["POST"]),
             Mount("/", _Files(directory=_PUBLIC)),
-        ]
+        ],
+        # Another site can point its own name at this computer; its Host gives it away.
+        middleware=[Middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1"])],
     )

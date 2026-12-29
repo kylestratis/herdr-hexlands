@@ -1,0 +1,62 @@
+{
+  "home": "/home/me",
+  "snapshot": {
+    "workspaces": [
+      { "workspace_id": "w2", "label": "second", "number": 2 },
+      { "workspace_id": "w1", "label": "first", "number": 1 }
+    ],
+    "tabs": [
+      { "tab_id": "w1:t2", "label": "later", "number": 2 },
+      { "tab_id": "w1:t1", "label": "main", "number": 1 },
+      { "tab_id": "w2:t1", "label": "", "number": 1 }
+    ],
+    "panes": [
+      { "workspace_id": "w2", "tab_id": "w2:t1", "pane_id": "w2:p1", "terminal_id": "a", "agent": "claude", "agent_status": "brand-new", "terminal_title_stripped": "⠙", "cwd": "/home/me" },
+      { "workspace_id": "w1", "tab_id": "w1:t2", "pane_id": "w1:p4", "terminal_id": "b", "agent": "omp", "agent_status": "done", "terminal_title_stripped": "π > Plan", "cwd": "/home/meg" },
+      { "workspace_id": "w1", "tab_id": "w1:t1", "pane_id": "w1:p12", "terminal_id": "c", "agent": "claude", "agent_status": "blocked", "terminal_title_stripped": "⠋ Fix it", "cwd": "/home/me/code" },
+      { "workspace_id": "w1", "tab_id": "w1:t1", "pane_id": "w1:p2", "terminal_id": "d", "agent": "claude", "agent_status": "idle", "terminal_title_stripped": null, "cwd": null },
+      { "workspace_id": "w1", "tab_id": "w1:t1", "pane_id": "w1:p3", "terminal_id": "e", "agent": null, "agent_status": "unknown" },
+      { "workspace_id": "w9", "tab_id": "w9:t1", "pane_id": "w9:p1", "terminal_id": "f", "agent": "claude", "agent_status": "working", "terminal_title_stripped": "Unlisted", "cwd": "/srv" }
+    ]
+  },
+  "state": {
+    "ok": true,
+    "workspaces": [
+      { "workspace_id": "w9", "label": "w9", "number": 0, "tabs": [
+        { "tab_id": "w9:t1", "label": "w9:t1", "number": 0, "panes": [
+          { "pane_id": "w9:p1", "terminal_id": "f", "agent": "claude", "agent_status": "working", "title": "Unlisted", "cwd": "/srv" }
+        ] }
+      ] },
+      { "workspace_id": "w1", "label": "first", "number": 1, "tabs": [
+        { "tab_id": "w1:t1", "label": "main", "number": 1, "panes": [
+          { "pane_id": "w1:p2", "terminal_id": "d", "agent": "claude", "agent_status": "idle", "title": "claude", "cwd": "" },
+          { "pane_id": "w1:p12", "terminal_id": "c", "agent": "claude", "agent_status": "blocked", "title": "Fix it", "cwd": "~/code" }
+        ] },
+        { "tab_id": "w1:t2", "label": "later", "number": 2, "panes": [
+          { "pane_id": "w1:p4", "terminal_id": "b", "agent": "omp", "agent_status": "done", "title": "Plan", "cwd": "/home/meg" }
+        ] }
+      ] },
+      { "workspace_id": "w2", "label": "second", "number": 2, "tabs": [
+        { "tab_id": "w2:t1", "label": "w2:t1", "number": 1, "panes": [
+          { "pane_id": "w2:p1", "terminal_id": "a", "agent": "claude", "agent_status": "unknown", "title": "claude", "cwd": "~" }
+        ] }
+      ] }
+    ]
+  },
+  "titles": [
+    ["⠋ Fix the build", "Fix the build"],
+    ["✳ Fix - it", "Fix - it"],
+    ["π > Plan", "Plan"],
+    ["\uf0e7 Été\u0007 now", "Été now"],
+    ["⠙", ""],
+    ["", ""]
+  ],
+  "errors": [
+    ["private text", "herdr gave an unexpected reply"],
+    ["", "herdr gave an unexpected reply"],
+    ["[\"private\"]", "herdr gave an unexpected reply"],
+    ["{\"error\":{\"message\":\"private\"}}", "herdr gave an unexpected reply"],
+    ["{\"result\":{\"snapshot\":{}}}", "herdr gave an unexpected snapshot"],
+    ["{\"result\":{\"type\":\"other\"}}", "herdr gave an unexpected snapshot"]
+  ]
+}

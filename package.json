@@ -1,0 +1,11 @@
+{
+  "name": "herdr-hexlands",
+  "version": "0.1.0",
+  "description": "Your herdr agents as villagers on a generated 3D map, to mount in a Node.js web server",
+  "license": "MIT",
+  "repository": "github:kylestratis/herdr-hexlands",
+  "type": "module",
+  "exports": "./index.mjs",
+  "files": ["index.mjs", "herdr.mjs", "herdr_hexlands/public"],
+  "engines": { "node": ">=20.6" }
+}

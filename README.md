@@ -2,7 +2,7 @@
 
 Shows your [herdr](https://herdr.dev) agents as villagers on a generated 3D map, in the
 browser. See at a glance who is blocked or done, and double-click a villager to jump to
-its session. Run it as a herdr plugin, or as part of your own Python web app.
+its session. Run it as a herdr plugin, or as part of your own Python or Node.js dashboard.
 
 ![Workspaces as camps on a green landscape, two of them red because an agent is blocked](docs/meadow.webp)
 
@@ -89,11 +89,13 @@ default the browser stays in front.
 
 ## In your own dashboard
 
-### Python: in the same process
+The map can be part of a dashboard you already run, in that server's own process: no
+second server and no herdr plugin. It brings everything it needs and reads herdr by
+itself, only while a map is open.
 
-`herdr_hexlands.create_app` returns an ASGI app to mount in FastAPI, Starlette or
-anything else that can mount one. It needs neither Node.js nor the herdr plugin, and it
-starts nothing in the background: your app says what to show and how to switch.
+### Python
+
+For FastAPI, Starlette, or anything else that can mount an ASGI app, on macOS and Linux:
 
 ```sh
 pip install "herdr-hexlands @ git+https://github.com/kylestratis/herdr-hexlands"
@@ -103,36 +105,44 @@ pip install "herdr-hexlands @ git+https://github.com/kylestratis/herdr-hexlands"
 from fastapi import FastAPI
 from herdr_hexlands import create_app
 
-def state():
-    return {"ok": True, "workspaces": [...]}  # called every 2 s per open map: do not block
-
-async def focus(terminal_id):
-    ...  # LookupError: the session is gone. herdr_hexlands.FocusError: herdr refused.
-
 app = FastAPI()
-app.mount("/map", create_app(state, focus, links=[("Home", "/")]))
+app.mount("/map", create_app())
 ```
 
-The state has herdr's workspaces, their tabs, and only the panes that run an agent. When
-herdr cannot be read, it is `{"ok": False, "error": "why", "workspaces": []}`.
+### Node.js
 
-```json
-{"ok": true, "workspaces": [
-  {"workspace_id": "w1", "label": "api", "number": 1, "tabs": [
-    {"tab_id": "w1:t1", "label": "main", "number": 1, "panes": [
-      {"pane_id": "w1:p1", "terminal_id": "term_1", "agent": "claude",
-       "agent_status": "blocked", "title": "Fix the login redirect", "cwd": "~/api"}
-    ]}
-  ]}
-]}
+For Express, Connect, or a plain `http` server:
+
+```sh
+npm install github:kylestratis/herdr-hexlands
 ```
 
-Only pages of your app can switch sessions, but your app has to refuse requests whose
-`Host` is not its own, for example with Starlette's `TrustedHostMiddleware`.
+```js
+import express from "express";
+import { hexlands } from "herdr-hexlands";
 
-### Anything else: in a frame
+const app = express();
+app.use("/map", hexlands());
+app.listen(3000, "127.0.0.1");
+```
 
-With the plugin running, pages served from your own computer can show the map in a frame:
+### Options
+
+All optional:
+
+| Python | Node.js | |
+|---|---|---|
+| `links=[("Home", "/")]` | `links: [["Home", "/"]]` | pages of yours to link to from the map |
+| `terminal_app="Ghostty"` | `terminalApp: "Ghostty"` | the app to bring to the front when you open a session (macOS only) |
+| `socket_path="..."` | `socketPath: "..."` | herdr's socket, if it is neither in `HERDR_SOCKET_PATH` nor at `~/.config/herdr/herdr.sock` |
+
+The map only answers at `localhost` or `127.0.0.1`. To show it as a panel, put your own
+path in a frame: `<iframe src="/map/" title="Agent map"></iframe>`.
+
+### Other servers
+
+A web page cannot reach herdr's socket itself, so servers in other languages need the
+plugin. While it runs, pages served from your own computer can show the map in a frame:
 
 ```html
 <iframe src="http://localhost:4779" title="Agent map"></iframe>
@@ -142,26 +152,32 @@ A page with a content security policy has to allow it in `frame-src`.
 
 ## What it can do
 
-This is about the herdr plugin; in your own app, the map does what your app lets it do.
-The plugin runs two herdr commands: `api snapshot`, every two seconds while the map is
-open, and `agent focus`, when you open a session. It never types into, creates or closes
-a pane. The server only answers this computer, refuses requests made by other sites, and
+The map sends herdr two requests: `session.snapshot`, every two seconds while a map is
+open, and `agent.focus`, when you open a session. It never types into, creates or closes
+a pane. It only answers this computer, refuses requests made by other sites, and
 sends nothing anywhere. The page loads nothing from the internet.
 
 ## Development
 
 ```sh
 herdr plugin link .   # use this directory as the plugin
-node server.mjs       # or run it alone, with herdr on the PATH
+node server.mjs       # or run it alone
 node --test
 uv run pytest         # the Python part
 ```
 
-There is nothing to build. The map itself is in `herdr_hexlands/public/`: `js/main.mjs`
-draws the state and `js/landscape.mjs` generates the land. For the plugin, `server.mjs`
-serves it and talks to herdr, and `snapshot.mjs` turns herdr's snapshot into the state.
-For Python apps, `herdr_hexlands/__init__.py` serves it. To add biomes, villages and villagers,
-see [Adding to the map](herdr_hexlands/public/js/packs/README.md).
+There is nothing to build.
+
+| | |
+|---|---|
+| `herdr_hexlands/public/` | the map: `js/main.mjs` draws the state, `js/landscape.mjs` generates the land |
+| `herdr_hexlands/__init__.py`, `_herdr.py` | serve it and talk to herdr, in Python |
+| `index.mjs`, `herdr.mjs` | the same in Node.js |
+| `server.mjs` | the herdr plugin: runs `index.mjs` on a port of its own |
+| `test/cases.json` | what herdr sends and what the map gets, for both languages |
+
+To add biomes, villages and villagers, see
+[Adding to the map](herdr_hexlands/public/js/packs/README.md).
 
 ## Credits
 
