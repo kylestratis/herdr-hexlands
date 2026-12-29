@@ -13,7 +13,7 @@ import { fileURLToPath } from "node:url";
 import { stateFrom } from "./snapshot.mjs";
 
 const NAME = "herdr-hexlands";
-const PUBLIC = fileURLToPath(new URL("public", import.meta.url));
+const PUBLIC = fileURLToPath(new URL("herdr_hexlands/public", import.meta.url));
 const HERDR = process.env.HERDR_BIN_PATH || "herdr";
 const MIME = {
   ".html": "text/html; charset=utf-8",

@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { loadCamps, saveCamps } from "../public/js/camp-store.mjs";
-import { distance } from "../public/js/hex.mjs";
-import { campSites } from "../public/js/landscape.mjs";
-import { createSettings } from "../public/js/settings.mjs";
-import { assignSlots } from "../public/js/world.mjs";
+import { loadCamps, saveCamps } from "../herdr_hexlands/public/js/camp-store.mjs";
+import { distance } from "../herdr_hexlands/public/js/hex.mjs";
+import { campSites } from "../herdr_hexlands/public/js/landscape.mjs";
+import { createSettings } from "../herdr_hexlands/public/js/settings.mjs";
+import { assignSlots } from "../herdr_hexlands/public/js/world.mjs";
 
 const SEED = 7;
 const camp = (id, order = 0) => ({ id: `${id}#${order}`, group: id });

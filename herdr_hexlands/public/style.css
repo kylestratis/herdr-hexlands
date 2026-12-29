@@ -4,6 +4,7 @@ body { margin: 0; overflow: hidden; background: #1b2430; color: #f2ede4;
 .box { position: fixed; z-index: 10; padding: 10px 14px; border-radius: 10px;
        background: rgba(20, 24, 20, 0.88); }
 #top { top: 12px; left: 12px; }
+#top a { color: #9fd0ff; }
 #legend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 6px 0 0; padding: 0; list-style: none; }
 #legend li { display: flex; align-items: center; gap: 6px; }
 #legend .none { opacity: 0.45; }

@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { INITIAL_VIEW_ANGLE, layoutProblems } from "../public/js/slot-format.mjs";
-import { FENCE_RADIUS, GATE_SIDE, PIECES, POSTS } from "../public/js/slot.mjs";
-import { MARKER_SIZES, markerHeight, topMarkerAt } from "../public/js/marker-layout.mjs";
-import { ANCHORS } from "../public/js/routine.mjs";
-import { STATES } from "../public/js/status.mjs";
-import { GROUND_TILT, HEIGHT_TILT, toView } from "../public/js/view.mjs";
+import { INITIAL_VIEW_ANGLE, layoutProblems } from "../herdr_hexlands/public/js/slot-format.mjs";
+import { FENCE_RADIUS, GATE_SIDE, PIECES, POSTS } from "../herdr_hexlands/public/js/slot.mjs";
+import { MARKER_SIZES, markerHeight, topMarkerAt } from "../herdr_hexlands/public/js/marker-layout.mjs";
+import { ANCHORS } from "../herdr_hexlands/public/js/routine.mjs";
+import { STATES } from "../herdr_hexlands/public/js/status.mjs";
+import { GROUND_TILT, HEIGHT_TILT, toView } from "../herdr_hexlands/public/js/view.mjs";
 
 const layout = { pieces: PIECES, posts: POSTS, fenceRadius: FENCE_RADIUS, gateSide: GATE_SIDE };
 test("the camp drawing follows its own rules", () => {

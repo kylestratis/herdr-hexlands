@@ -2,15 +2,15 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { register } from "node:module";
 import { test } from "node:test";
-import { createSettings } from "../public/js/settings.mjs";
-import { KINGDOM_COLORS, STATES, STATE_COLORS } from "../public/js/status.mjs";
-import { actionFor, planRoutine } from "../public/js/routine.mjs";
-import { FIELDS } from "../public/js/landscape.mjs";
-import { HEX_TILES } from "../public/js/packs/kaykit.mjs";
-import { PIECES } from "../public/js/slot.mjs";
-import { BIOMES, VILLAGERS, VILLAGES } from "../public/js/packs/index.mjs";
+import { createSettings } from "../herdr_hexlands/public/js/settings.mjs";
+import { KINGDOM_COLORS, STATES, STATE_COLORS } from "../herdr_hexlands/public/js/status.mjs";
+import { actionFor, planRoutine } from "../herdr_hexlands/public/js/routine.mjs";
+import { FIELDS } from "../herdr_hexlands/public/js/landscape.mjs";
+import { HEX_TILES } from "../herdr_hexlands/public/js/packs/kaykit.mjs";
+import { PIECES } from "../herdr_hexlands/public/js/slot.mjs";
+import { BIOMES, VILLAGERS, VILLAGES } from "../herdr_hexlands/public/js/packs/index.mjs";
 
-const CLIENT = new URL("../public/", import.meta.url);
+const CLIENT = new URL("../herdr_hexlands/public/", import.meta.url);
 // The page resolves "three" with an import map; node needs to be told.
 register(`data:text/javascript,${encodeURIComponent(`export const resolve = (name, context, next) =>
   next(name === "three" ? "${new URL("vendor/three.module.js", CLIENT)}" : name, context);`)}`);

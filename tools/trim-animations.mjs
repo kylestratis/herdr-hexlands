@@ -1,15 +1,15 @@
 // Removes from the characters' .glb files the animations no pack uses, and the data only
-// they needed. The originals are listed in public/models/CREDITS.md.
+// they needed. The originals are listed in herdr_hexlands/public/models/CREDITS.md.
 //
 //   node tools/trim-animations.mjs
 import { readFileSync, writeFileSync } from "node:fs";
-import { STATES } from "../public/js/status.mjs";
-import { actionFor } from "../public/js/routine.mjs";
-import { VILLAGERS } from "../public/js/packs/index.mjs";
+import { STATES } from "../herdr_hexlands/public/js/status.mjs";
+import { actionFor } from "../herdr_hexlands/public/js/routine.mjs";
+import { VILLAGERS } from "../herdr_hexlands/public/js/packs/index.mjs";
 
 const JSON_CHUNK = 0x4e4f534a;
 const BIN_CHUNK = 0x004e4942;
-const MODELS = new URL("../public/models/", import.meta.url);
+const MODELS = new URL("../herdr_hexlands/public/models/", import.meta.url);
 
 const pad = (bytes, filler) =>
   Buffer.concat([bytes, Buffer.alloc((4 - (bytes.length % 4)) % 4, filler)]);

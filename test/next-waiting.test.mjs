@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { createWaitingCycle } from "../public/js/next-waiting.mjs";
+import { createWaitingCycle } from "../herdr_hexlands/public/js/next-waiting.mjs";
 
 const s = (id, status) => ({ id, status });
 const visit = (cycle, sessions, times) => Array.from({ length: times }, () => cycle.next(sessions));

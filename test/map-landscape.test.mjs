@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { undrawableReason, waterSidesOf } from "../public/js/coast.mjs";
-import { DIRECTIONS, distance, key, neighbor, parseKey } from "../public/js/hex.mjs";
+import { undrawableReason, waterSidesOf } from "../herdr_hexlands/public/js/coast.mjs";
+import { DIRECTIONS, distance, key, neighbor, parseKey } from "../herdr_hexlands/public/js/hex.mjs";
 import {
   CAMP_SPACING, campSites, generateLandscape, landscapeSize,
-} from "../public/js/landscape.mjs";
-import { BIOMES } from "../public/js/packs/index.mjs";
-import { buildTiles, connectedSides, placeFeatures } from "../public/js/world.mjs";
+} from "../herdr_hexlands/public/js/landscape.mjs";
+import { BIOMES } from "../herdr_hexlands/public/js/packs/index.mjs";
+import { buildTiles, connectedSides, placeFeatures } from "../herdr_hexlands/public/js/world.mjs";
 
 const SEEDS = Array.from({ length: 300 }, (_, i) => i * 3337 + 1);
 const COUNTS = Array.from({ length: 40 }, (_, i) => i + 1);
