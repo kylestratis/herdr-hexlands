@@ -184,7 +184,8 @@ sends nothing anywhere. The page loads nothing from the internet.
 
 ## For AI agents
 
-Facts for coding agents that install, embed or change this project.
+Facts for coding agents that install or embed this project. To change its code, read
+[AGENTS.md](AGENTS.md).
 
 ### Set it up for someone
 
@@ -226,29 +227,6 @@ has a full example.
 - Titles and paths can be private. Do not paste them into issues, commits or logs.
 - herdr can reuse a `pane_id`. Identify sessions by `terminal_id`.
 
-### Change this repository
-
-Run `node --test` and `uv run pytest` after a change. Both use a fake herdr, so they do
-not touch real sessions. Look at changes to the map in a browser too: the tests do not
-draw it.
-
-Keep these true:
-
-- **Two servers, one behavior.** `index.mjs` and `herdr.mjs` match
-  `herdr_hexlands/__init__.py` and `_herdr.py`. Change both, and put new cases for herdr's
-  data in `test/cases.json`, which tests both.
-- **Only `session.snapshot` and `agent.focus`** are sent to herdr. Its socket can also type
-  into panes.
-- **Error messages never quote herdr's reply.** They are shown and logged.
-- **The Host and Origin checks and the content security policy stay.** They keep other
-  websites from reading and switching sessions.
-- **No build step, no Node.js dependencies**, and nothing loaded from other servers.
-  Addresses in the page are relative, so that it works under any path.
-- **Biomes, villages and villagers are data.** Add them as
-  [packs](herdr_hexlands/public/js/packs/README.md), not as cases in the map's code.
-- **Models need a license that allows sharing**, and an entry in
-  [CREDITS.md](herdr_hexlands/public/models/CREDITS.md).
-
 ## Development
 
 ```sh
@@ -258,15 +236,8 @@ node --test
 uv run pytest         # the Python part
 ```
 
-There is nothing to build.
-
-| | |
-|---|---|
-| `herdr_hexlands/public/` | the map: `js/main.mjs` draws the state, `js/landscape.mjs` generates the land |
-| `herdr_hexlands/__init__.py`, `_herdr.py` | serve it and talk to herdr, in Python |
-| `index.mjs`, `herdr.mjs` | the same in Node.js |
-| `server.mjs` | the herdr plugin: runs `index.mjs` on a port of its own |
-| `test/cases.json` | what herdr sends and what the map gets, for both languages |
+There is nothing to build. [AGENTS.md](AGENTS.md) lists where things are and the rules the
+code keeps, for people too.
 
 To add biomes, villages and villagers, see
 [Adding to the map](herdr_hexlands/public/js/packs/README.md).
